@@ -1,7 +1,7 @@
 package vek
 
 import (
-	"github.com/viterin/vek/internal/functions"
+	"github.com/barakmich/vek/internal/functions"
 	"golang.org/x/sys/cpu"
 	"runtime"
 )

@@ -1,7 +1,7 @@
 # vek | SIMD Vector Functions
 
-[![Build Status](https://github.com/viterin/vek/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/viterin/vek/actions/workflows/test.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/viterin/vek.svg)](https://pkg.go.dev/github.com/viterin/vek)
+[![Build Status](https://github.com/barakmich/vek/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/barakmich/vek/actions/workflows/test.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/barakmich/vek.svg)](https://pkg.go.dev/github.com/barakmich/vek)
 
 `vek` is a collection of SIMD accelerated vector functions for Go.
 
@@ -21,7 +21,7 @@ back to a pure Go implementation on unsupported platforms.
 ## Installation
 
 ```bash
-go get -u github.com/viterin/vek
+go get -u github.com/barakmich/vek
 ```
 
 ## Getting Started
@@ -37,7 +37,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/viterin/vek"
+	"github.com/barakmich/vek"
 )
 
 func main() {
@@ -62,7 +62,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/viterin/vek/vek32"
+	"github.com/barakmich/vek/vek32"
 )
 
 func main() {
@@ -85,7 +85,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/viterin/vek"
+	"github.com/barakmich/vek"
 )
 
 func main() {
@@ -122,8 +122,8 @@ package main
 
 import (
 	"fmt"
-	"github.com/viterin/vek"
-	"github.com/viterin/vek/vek32"
+	"github.com/barakmich/vek"
+	"github.com/barakmich/vek/vek32"
 )
 
 func main() {
@@ -157,7 +157,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/viterin/vek"
+	"github.com/barakmich/vek"
 )
 
 func main() {
@@ -183,7 +183,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/viterin/vek"
+	"github.com/barakmich/vek"
 )
 
 func main() {

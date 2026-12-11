@@ -2,8 +2,8 @@ package vek32
 
 import (
 	"github.com/chewxy/math32"
-	"github.com/viterin/vek"
-	"github.com/viterin/vek/internal/functions"
+	"github.com/barakmich/vek"
+	"github.com/barakmich/vek/internal/functions"
 	"golang.org/x/exp/constraints"
 	"golang.org/x/exp/slices"
 	"unsafe"

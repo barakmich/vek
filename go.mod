@@ -1,4 +1,4 @@
-module github.com/viterin/vek
+module github.com/barakmich/vek
 
 go 1.19
 
