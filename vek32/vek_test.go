@@ -1,8 +1,10 @@
 package vek32
 
 import (
+	"fmt"
 	"github.com/chewxy/math32"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/exp/rand"
 	"testing"
 )
 
@@ -11,9 +13,65 @@ const d = 0.001
 var empty []float32 = []float32{}
 var one []float32 = []float32{1}
 var two []float32 = []float32{1, 2}
+var four []float32 = []float32{1, 2, 3, 4}
+var five []float32 = []float32{1, 2, 3, 4, 5}
 var eight []float32 = []float32{1, 2, 3, 4, 5, 6, 7, 8} // AVX register
 var nine []float32 = []float32{1, 2, 3, 4, 5, 6, 7, 8, 9}
+var negOne []float32 = []float32{-1}
+var negEight []float32 = []float32{-1, -2, -3, -4, -5, -6, -7, -8}
+var negNine []float32 = []float32{-1, -2, -3, -4, -5, -6, -7, -8, -9}
 var accel []bool = []bool{false, Info().Acceleration}
+
+func TestDistance(t *testing.T) {
+	for _, accel := range accel {
+		SetAcceleration(accel)
+
+		require.Panics(t, func() { Dot(nil, empty) })
+		require.Panics(t, func() { Dot(one, two) })
+		require.Equal(t, float32(1), Dot(one, one))
+		require.Equal(t, float32(1*1+2*2+3*3+4*4), Dot(four, four))
+		require.Equal(t, float32(1*1+2*2+3*3+4*4+5*5), Dot(five, five))
+		require.InDelta(t, 204., Dot(eight, eight), d)
+		require.InDelta(t, 285., Dot(nine, nine), d)
+
+		require.Panics(t, func() { Norm(nil) })
+		require.InDelta(t, 1., Norm(one), d)
+		require.InDelta(t, math32.Sqrt(Dot(eight, eight)), Norm(eight), d)
+		require.InDelta(t, math32.Sqrt(Dot(nine, nine)), Norm(nine), d)
+
+		require.Panics(t, func() { Distance(nil, nil) })
+		require.Panics(t, func() { Distance(one, two) })
+		require.InDelta(t, 0., Distance(one, one), d)
+		require.InDelta(t, Norm(Sub(one, negOne)), Distance(one, negOne), d)
+		require.InDelta(t, 0., Distance(eight, eight), d)
+		require.InDelta(t, Norm(Sub(eight, negEight)), Distance(eight, negEight), d)
+		require.InDelta(t, 0., Distance(nine, nine), d)
+		require.InDelta(t, Norm(Sub(nine, negNine)), Distance(nine, negNine), d)
+
+		require.Panics(t, func() { ManhattanNorm(nil) })
+		require.InDelta(t, 1., ManhattanNorm(one), d)
+		require.InDelta(t, Sum(Abs(eight)), ManhattanNorm(eight), d)
+		require.InDelta(t, Sum(Abs(nine)), ManhattanNorm(nine), d)
+
+		require.Panics(t, func() { ManhattanDistance(nil, nil) })
+		require.Panics(t, func() { ManhattanDistance(one, two) })
+		require.InDelta(t, 0., ManhattanDistance(one, one), d)
+		require.InDelta(t, Sum(Abs(Sub(one, negOne))), ManhattanDistance(one, negOne), d)
+		require.InDelta(t, 0., ManhattanDistance(eight, eight), d)
+		require.InDelta(t, Sum(Abs(Sub(eight, negEight))), ManhattanDistance(eight, negEight), d)
+		require.InDelta(t, 0., ManhattanDistance(nine, nine), d)
+		require.InDelta(t, Sum(Abs(Sub(nine, negNine))), ManhattanDistance(nine, negNine), d)
+
+		require.Panics(t, func() { CosineSimilarity(nil, nil) })
+		require.Panics(t, func() { CosineSimilarity(one, two) })
+		require.InDelta(t, 1., CosineSimilarity(one, one), d)
+		require.InDelta(t, -1., CosineSimilarity(one, negOne), d)
+		require.InDelta(t, 1., CosineSimilarity(eight, eight), d)
+		require.InDelta(t, -1., CosineSimilarity(eight, negEight), d)
+		require.InDelta(t, 0.6666, CosineSimilarity(four, []float32{4, 3, 2, 1}), d)
+		require.InDelta(t, 0.6363, CosineSimilarity(five, []float32{5, 4, 3, 2, 1}), d)
+	}
+}
 
 func TestSpecial(t *testing.T) {
 	for _, accel := range accel {
@@ -79,5 +137,59 @@ func TestConstruction(t *testing.T) {
 		require.Equal(t, []float32{5, -5, 5, 1}, FromFloat64([]float64{5, -5, 5, 1}))
 		require.Equal(t, []float32{5, -5, 5, 1, 0}, FromFloat64([]float64{5, -5, 5, 1, 0}))
 		require.Panics(t, func() { FromFloat64_Into(dst, []float64{1, 2, 3, 4, 5}) })
+	}
+}
+
+var benchSinkF32 float32
+
+func BenchmarkDistance(b *testing.B) {
+	origAccel := Info().Acceleration
+	defer SetAcceleration(origAccel)
+
+	sizes := []int{10, 100, 1_000, 10_000, 100_000}
+	modes := []struct {
+		name  string
+		accel bool
+	}{
+		{"go", false},
+		{"simd", true},
+	}
+
+	rng := rand.New(rand.NewSource(2))
+	for _, size := range sizes {
+		x := make([]float32, size)
+		y := make([]float32, size)
+		for i := 0; i < size; i++ {
+			x[i] = float32(rng.NormFloat64() * 100)
+			y[i] = float32(rng.NormFloat64() * 100)
+		}
+
+		ops := []struct {
+			name string
+			fn   func() float32
+		}{
+			{"Dot", func() float32 { return Dot(x, y) }},
+			{"Norm", func() float32 { return Norm(x) }},
+			{"Distance", func() float32 { return Distance(x, y) }},
+			{"ManhattanNorm", func() float32 { return ManhattanNorm(x) }},
+			{"ManhattanDistance", func() float32 { return ManhattanDistance(x, y) }},
+			{"CosineSimilarity", func() float32 { return CosineSimilarity(x, y) }},
+		}
+
+		for _, op := range ops {
+			for _, m := range modes {
+				if m.accel && !origAccel {
+					continue
+				}
+				b.Run(fmt.Sprintf("%s/%d/%s", op.name, size, m.name), func(b *testing.B) {
+					SetAcceleration(m.accel)
+					var r float32
+					for i := 0; i < b.N; i++ {
+						r = op.fn()
+					}
+					benchSinkF32 = r
+				})
+			}
+		}
 	}
 }

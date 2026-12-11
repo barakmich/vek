@@ -1,7 +1,9 @@
 package vek
 
 import (
+	"fmt"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/exp/rand"
 	"golang.org/x/exp/slices"
 	"math"
 	"testing"
@@ -666,5 +668,59 @@ func TestConstruction(t *testing.T) {
 		require.Equal(t, []float64{5, -5, 5, 1}, FromInt32([]int32{5, -5, 5, 1}))
 		require.Equal(t, []float64{5, -5, 5, 1, 0}, FromInt32([]int32{5, -5, 5, 1, 0}))
 		require.Panics(t, func() { FromInt32_Into(dst, []int32{1, 2, 3, 4, 5}) })
+	}
+}
+
+var benchSinkF64 float64
+
+func BenchmarkDistance(b *testing.B) {
+	origAccel := Info().Acceleration
+	defer SetAcceleration(origAccel)
+
+	sizes := []int{10, 100, 1_000, 10_000, 100_000}
+	modes := []struct {
+		name  string
+		accel bool
+	}{
+		{"go", false},
+		{"simd", true},
+	}
+
+	rng := rand.New(rand.NewSource(2))
+	for _, size := range sizes {
+		x := make([]float64, size)
+		y := make([]float64, size)
+		for i := 0; i < size; i++ {
+			x[i] = rng.NormFloat64() * 100
+			y[i] = rng.NormFloat64() * 100
+		}
+
+		ops := []struct {
+			name string
+			fn   func() float64
+		}{
+			{"Dot", func() float64 { return Dot(x, y) }},
+			{"Norm", func() float64 { return Norm(x) }},
+			{"Distance", func() float64 { return Distance(x, y) }},
+			{"ManhattanNorm", func() float64 { return ManhattanNorm(x) }},
+			{"ManhattanDistance", func() float64 { return ManhattanDistance(x, y) }},
+			{"CosineSimilarity", func() float64 { return CosineSimilarity(x, y) }},
+		}
+
+		for _, op := range ops {
+			for _, m := range modes {
+				if m.accel && !origAccel {
+					continue
+				}
+				b.Run(fmt.Sprintf("%s/%d/%s", op.name, size, m.name), func(b *testing.B) {
+					SetAcceleration(m.accel)
+					var r float64
+					for i := 0; i < b.N; i++ {
+						r = op.fn()
+					}
+					benchSinkF64 = r
+				})
+			}
+		}
 	}
 }

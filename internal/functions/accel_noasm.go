@@ -2,8 +2,6 @@
 
 package functions
 
-var UseAVX2 bool = false
-
 // Arithmetic
 
 func Add_AVX2_F64(x, y []float64) {

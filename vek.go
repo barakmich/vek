@@ -4,7 +4,6 @@ import (
 	"github.com/barakmich/vek/internal/functions"
 	"golang.org/x/exp/constraints"
 	"golang.org/x/exp/slices"
-	"golang.org/x/sys/cpu"
 	"math"
 	"unsafe"
 )
@@ -418,6 +417,8 @@ func Dot(x, y []float64) float64 {
 	checkEqualLength(x, y)
 	if functions.UseAVX2 {
 		return functions.Dot_AVX2_F64(x, y)
+	} else if functions.UseNEON {
+		return functions.Dot_NEON_F64(x, y)
 	} else {
 		return functions.Dot_Go(x, y)
 	}
@@ -428,6 +429,8 @@ func Norm(x []float64) float64 {
 	checkNotEmpty(x)
 	if functions.UseAVX2 {
 		return functions.Norm_AVX2_F64(x)
+	} else if functions.UseNEON {
+		return functions.Norm_NEON_F64(x)
 	} else {
 		return functions.Norm_Go_F64(x)
 	}
@@ -439,6 +442,8 @@ func Distance(x, y []float64) float64 {
 	checkEqualLength(x, y)
 	if functions.UseAVX2 {
 		return functions.Distance_AVX2_F64(x, y)
+	} else if functions.UseNEON {
+		return functions.Distance_NEON_F64(x, y)
 	} else {
 		return functions.Distance_Go_F64(x, y)
 	}
@@ -449,6 +454,8 @@ func ManhattanNorm(x []float64) float64 {
 	checkNotEmpty(x)
 	if functions.UseAVX2 {
 		return functions.ManhattanNorm_AVX2_F64(x)
+	} else if functions.UseNEON {
+		return functions.ManhattanNorm_NEON_F64(x)
 	} else {
 		return functions.ManhattanNorm_Go_F64(x)
 	}
@@ -460,6 +467,8 @@ func ManhattanDistance(x, y []float64) float64 {
 	checkEqualLength(x, y)
 	if functions.UseAVX2 {
 		return functions.ManhattanDistance_AVX2_F64(x, y)
+	} else if functions.UseNEON {
+		return functions.ManhattanDistance_NEON_F64(x, y)
 	} else {
 		return functions.ManhattanDistance_Go_F64(x, y)
 	}
@@ -471,6 +480,8 @@ func CosineSimilarity(x, y []float64) float64 {
 	checkEqualLength(x, y)
 	if functions.UseAVX2 {
 		return functions.CosineSimilarity_AVX2_F64(x, y)
+	} else if functions.UseNEON {
+		return functions.CosineSimilarity_NEON_F64(x, y)
 	} else {
 		return functions.CosineSimilarity_Go_F64(x, y)
 	}
@@ -1492,10 +1503,7 @@ func ToFloat32_Into(dst []float32, x []float64) []float32 {
 
 // SetAcceleration toggles simd acceleration. Not thread safe.
 func SetAcceleration(enabled bool) {
-	if enabled && !(cpu.X86.HasAVX2 && cpu.X86.HasFMA) {
-		panic("acceleration not supported on this platform")
-	}
-	functions.UseAVX2 = enabled
+	functions.SetAcceleration(enabled)
 }
 
 // Validation

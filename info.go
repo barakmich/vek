@@ -7,8 +7,8 @@ import (
 )
 
 var cpuFeatures = map[string]bool{
-	"AES":              cpu.X86.HasAES,              // AES hardware implementation (AES NI)
-	"ADX":              cpu.X86.HasADX,              // Multi-precision add-carry instruction extensions
+	"AES":              cpu.X86.HasAES || cpu.ARM64.HasAES, // AES hardware implementation
+	"ADX":              cpu.X86.HasADX,                     // Multi-precision add-carry instruction extensions
 	"AVX":              cpu.X86.HasAVX,              // Advanced vector extension
 	"AVX2":             cpu.X86.HasAVX2,             // Advanced vector extension 2
 	"AVX512":           cpu.X86.HasAVX512,           // Advanced vector extension 512
@@ -46,6 +46,29 @@ var cpuFeatures = map[string]bool{
 	"SSSE3":            cpu.X86.HasSSSE3,            // Supplemental streaming SIMD extension 3
 	"SSE41":            cpu.X86.HasSSE41,            // Streaming SIMD extension 4 and 4.1
 	"SSE42":            cpu.X86.HasSSE42,            // Streaming SIMD extension 4 and 4.2
+	"FP":               cpu.ARM64.HasFP,             // Floating-point instruction set
+	"ASIMD":            cpu.ARM64.HasASIMD,          // Advanced SIMD (NEON)
+	"EVTSTRM":          cpu.ARM64.HasEVTSTRM,        // Event stream support
+	"PMULL":            cpu.ARM64.HasPMULL,          // Polynomial multiplication instruction set
+	"SHA1":             cpu.ARM64.HasSHA1,           // SHA1 hardware implementation
+	"SHA2":             cpu.ARM64.HasSHA2,           // SHA2 hardware implementation
+	"CRC32":            cpu.ARM64.HasCRC32,          // CRC32 hardware implementation
+	"ATOMICS":          cpu.ARM64.HasATOMICS,        // Atomic memory operation instruction set
+	"FPHP":             cpu.ARM64.HasFPHP,           // Half precision floating-point instruction set
+	"ASIMDHP":          cpu.ARM64.HasASIMDHP,        // Advanced SIMD half precision instruction set
+	"CPUID":            cpu.ARM64.HasCPUID,          // CPUID identification scheme registers
+	"ASIMDRDM":         cpu.ARM64.HasASIMDRDM,       // Rounding double multiply add/subtract instruction set
+	"JSCVT":            cpu.ARM64.HasJSCVT,          // Javascript conversion from floating-point to integer
+	"FCMA":             cpu.ARM64.HasFCMA,           // Floating-point multiplication and addition of complex numbers
+	"LRCPC":            cpu.ARM64.HasLRCPC,          // Release Consistent processor consistent support
+	"DCPOP":            cpu.ARM64.HasDCPOP,          // Persistent memory support
+	"SHA3":             cpu.ARM64.HasSHA3,           // SHA3 hardware implementation
+	"SM3":              cpu.ARM64.HasSM3,            // SM3 hardware implementation
+	"SM4":              cpu.ARM64.HasSM4,            // SM4 hardware implementation
+	"ASIMDDP":          cpu.ARM64.HasASIMDDP,        // Advanced SIMD dot product instruction set
+	"SHA512":           cpu.ARM64.HasSHA512,         // SHA512 hardware implementation
+	"SVE":              cpu.ARM64.HasSVE,            // Scalable Vector Extensions
+	"ASIMDFHM":         cpu.ARM64.HasASIMDFHM,       // Advanced SIMD multiplication FP16 to FP32
 }
 
 // SystemInfo contains information about the current operating environment.
@@ -67,6 +90,6 @@ func Info() SystemInfo {
 	return SystemInfo{
 		CPUArchitecture: runtime.GOARCH,
 		CPUFeatures:     features,
-		Acceleration:    functions.UseAVX2,
+		Acceleration:    functions.Acceleration(),
 	}
 }

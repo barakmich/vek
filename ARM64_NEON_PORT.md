@@ -2,15 +2,13 @@
 
 Tracking checklist for porting the x86-64 AVX2 assembly kernels in `internal/functions/accel_avx2_amd64.s` to ARM64 NEON (ASIMD).
 
-All groups are currently **Unimplemented**.
-
 ## Summary
 
 | Group | Status | ASM Kernels |
 | :--- | :--- | ---: |
 | [1. Arithmetic](#1-arithmetic) | Unimplemented | 22 |
 | [2. Aggregates](#2-aggregates) | Unimplemented | 8 |
-| [3. Distance & Norms](#3-distance--norms) | Unimplemented | 12 |
+| [3. Distance & Norms](#3-distance--norms) | **Implemented** | 12 |
 | [4. Matrix Operations](#4-matrix-operations) | Unimplemented | 8 |
 | [5. Special Math — Hardware FP](#5-special-math--hardware-fp) | Unimplemented | 8 |
 | [6. Special Math — Transcendentals](#6-special-math--transcendentals) | Unimplemented | 9 |
@@ -18,7 +16,7 @@ All groups are currently **Unimplemented**.
 | [8. Element-Wise Comparisons](#8-element-wise-comparisons) | Unimplemented | 24 |
 | [9. Boolean Operations](#9-boolean-operations) | Unimplemented | 8 |
 | [10. Construction & Type Conversions](#10-construction--type-conversions) | Unimplemented | 18 |
-| **Total** | **0 / 131** | **131** |
+| **Total** | **12 / 131** | **131** |
 
 ---
 
@@ -43,11 +41,11 @@ All groups are currently **Unimplemented**.
 
 ## 3. Distance & Norms
 
-**Status:** Unimplemented
+**Status:** Implemented (`internal/functions/accel_neon_arm64.s`)
 
-- [ ] **Inner product & Euclidean metrics** (`F64`, `F32`): `Dot`, `Norm`, `Distance`
-- [ ] **Manhattan metrics** (`F64`, `F32`): `ManhattanNorm`, `ManhattanDistance`
-- [ ] **Cosine similarity** (`F64`, `F32`): `CosineSimilarity`
+- [x] **Inner product & Euclidean metrics** (`F64`, `F32`): `Dot`, `Norm`, `Distance`
+- [x] **Manhattan metrics** (`F64`, `F32`): `ManhattanNorm`, `ManhattanDistance`
+- [x] **Cosine similarity** (`F64`, `F32`): `CosineSimilarity`
 
 ---
 

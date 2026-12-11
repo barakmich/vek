@@ -1,3 +1,5 @@
+//go:build amd64
+
 package functions
 
 import (
@@ -6,10 +8,6 @@ import (
 	"golang.org/x/exp/rand"
 	"testing"
 )
-
-var sizes = []int{
-	10, 100, 1_000, 10_000, 100_000,
-}
 
 func TestSumProd(t *testing.T) {
 	rand.Seed(2)
