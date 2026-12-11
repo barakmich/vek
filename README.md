@@ -173,10 +173,12 @@ func main() {
 
 ### SIMD Acceleration
 
-SIMD Acceleration is enabled by default on supported platforms, which is any x86/amd64 CPU with
-the AVX2 and FMA extensions. Use `vek.Info()` to see if hardware acceleration is enabled. Turn
-it off or on with `vek.SetAcceleration()`. *Acceleration is currently disabled by default on
+SIMD Acceleration is enabled by default on supported platforms, which is currently any x86/amd64
+CPU with the AVX2 and FMA extensions. Use `vek.Info()` to see if hardware acceleration is enabled.
+Turn it off or on with `vek.SetAcceleration()`. *Acceleration is currently disabled by default on
 mac as I have no machine to test it on*.
+
+An ARM64 NEON port is planned; see the [ARM64 NEON Port Checklist](ARM64_NEON_PORT.md) for current progress.
 
 ```go
 package main
