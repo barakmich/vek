@@ -6,7 +6,7 @@ Tracking checklist for porting the x86-64 AVX2 assembly kernels in `internal/fun
 
 | Group | Status | ASM Kernels |
 | :--- | :--- | ---: |
-| [1. Arithmetic](#1-arithmetic) | Unimplemented | 22 |
+| [1. Arithmetic](#1-arithmetic) | **Implemented** | 22 |
 | [2. Aggregates](#2-aggregates) | Unimplemented | 8 |
 | [3. Distance & Norms](#3-distance--norms) | **Implemented** | 12 |
 | [4. Matrix Operations](#4-matrix-operations) | Unimplemented | 8 |
@@ -16,17 +16,17 @@ Tracking checklist for porting the x86-64 AVX2 assembly kernels in `internal/fun
 | [8. Element-Wise Comparisons](#8-element-wise-comparisons) | Unimplemented | 24 |
 | [9. Boolean Operations](#9-boolean-operations) | Unimplemented | 8 |
 | [10. Construction & Type Conversions](#10-construction--type-conversions) | Unimplemented | 18 |
-| **Total** | **12 / 131** | **131** |
+| **Total** | **34 / 131** | **131** |
 
 ---
 
 ## 1. Arithmetic
 
-**Status:** Unimplemented
+**Status:** Implemented (`internal/functions/arithmetic_neon_arm64.s`)
 
-- [ ] **Element-wise vector ops** (`F64`, `F32`): `Add`, `Sub`, `Mul`, `Div`
-- [ ] **Vector-scalar ops** (`F64`, `F32`): `AddNumber`, `SubNumber`, `MulNumber`, `DivNumber`
-- [ ] **Unary ops** (`F64`, `F32`): `Abs`, `Neg`, `Inv`
+- [x] **Element-wise vector ops** (`F64`, `F32`): `Add`, `Sub`, `Mul`, `Div`
+- [x] **Vector-scalar ops** (`F64`, `F32`): `AddNumber`, `SubNumber`, `MulNumber`, `DivNumber`
+- [x] **Unary ops** (`F64`, `F32`): `Abs`, `Neg`, `Inv`
 
 ---
 

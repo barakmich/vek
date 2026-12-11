@@ -671,6 +671,102 @@ func TestConstruction(t *testing.T) {
 	}
 }
 
+// TestGoVsSIMD compares the pure-Go and SIMD-accelerated public API implementations
+// across sizes and operations.
+func TestGoVsSIMD(t *testing.T) {
+	if !Info().Acceleration {
+		t.Skip("SIMD acceleration not available on this platform")
+	}
+	origAccel := Info().Acceleration
+	defer SetAcceleration(origAccel)
+
+	rng := rand.New(rand.NewSource(7))
+	testSizes := make([]int, 0, 135)
+	for s := 0; s <= 130; s++ {
+		testSizes = append(testSizes, s)
+	}
+	testSizes = append(testSizes, 257, 1000)
+
+	runPair := func(fn func() []float64) (goRes, simdRes []float64) {
+		SetAcceleration(false)
+		goRes = fn()
+		SetAcceleration(true)
+		simdRes = fn()
+		return
+	}
+	runScalar := func(fn func() float64) (goRes, simdRes float64) {
+		SetAcceleration(false)
+		goRes = fn()
+		SetAcceleration(true)
+		simdRes = fn()
+		return
+	}
+
+	for _, size := range testSizes {
+		x := make([]float64, size)
+		y := make([]float64, size)
+		for i := 0; i < size; i++ {
+			x[i] = rng.NormFloat64() * 100
+			y[i] = rng.NormFloat64() * 100
+			if x[i] == 0 {
+				x[i] = 1
+			}
+			if y[i] == 0 {
+				y[i] = 1
+			}
+		}
+		a := rng.NormFloat64() * 100
+		if a == 0 {
+			a = 3.5
+		}
+
+		// Arithmetic
+		for _, tc := range []struct {
+			name string
+			fn   func() []float64
+		}{
+			{"Add", func() []float64 { return Add(x, y) }},
+			{"Sub", func() []float64 { return Sub(x, y) }},
+			{"Mul", func() []float64 { return Mul(x, y) }},
+			{"Div", func() []float64 { return Div(x, y) }},
+			{"AddNumber", func() []float64 { return AddNumber(x, a) }},
+			{"SubNumber", func() []float64 { return SubNumber(x, a) }},
+			{"MulNumber", func() []float64 { return MulNumber(x, a) }},
+			{"DivNumber", func() []float64 { return DivNumber(x, a) }},
+			{"Abs", func() []float64 { return Abs(x) }},
+			{"Neg", func() []float64 { return Neg(x) }},
+			{"Inv", func() []float64 { return Inv(x) }},
+		} {
+			g, s := runPair(tc.fn)
+			require.Len(t, s, len(g), "%s size=%d", tc.name, size)
+			for i := range g {
+				tol := math.Max(1e-12, math.Abs(g[i])*1e-12)
+				require.InDelta(t, g[i], s[i], tol, "%s[%d] size=%d", tc.name, i, size)
+			}
+		}
+
+		// Distance (requires non-empty slices)
+		if size == 0 {
+			continue
+		}
+		for _, tc := range []struct {
+			name string
+			fn   func() float64
+		}{
+			{"Dot", func() float64 { return Dot(x, y) }},
+			{"Norm", func() float64 { return Norm(x) }},
+			{"Distance", func() float64 { return Distance(x, y) }},
+			{"ManhattanNorm", func() float64 { return ManhattanNorm(x) }},
+			{"ManhattanDistance", func() float64 { return ManhattanDistance(x, y) }},
+			{"CosineSimilarity", func() float64 { return CosineSimilarity(x, y) }},
+		} {
+			g, s := runScalar(tc.fn)
+			tol := math.Max(1e-11, math.Abs(g)*1e-11)
+			require.InDelta(t, g, s, tol, "%s size=%d", tc.name, size)
+		}
+	}
+}
+
 var benchSinkF64 float64
 
 func BenchmarkDistance(b *testing.B) {
@@ -719,6 +815,63 @@ func BenchmarkDistance(b *testing.B) {
 						r = op.fn()
 					}
 					benchSinkF64 = r
+				})
+			}
+		}
+	}
+}
+
+func BenchmarkArithmetic(b *testing.B) {
+	origAccel := Info().Acceleration
+	defer SetAcceleration(origAccel)
+
+	sizes := []int{10, 100, 1_000, 10_000, 100_000}
+	modes := []struct {
+		name  string
+		accel bool
+	}{
+		{"go", false},
+		{"simd", true},
+	}
+
+	for _, size := range sizes {
+		src := make([]float64, size)
+		y := make([]float64, size)
+		for i := 0; i < size; i++ {
+			src[i] = float64((i%7)+1) * 0.5
+			y[i] = 1.0
+		}
+
+		ops := []struct {
+			name string
+			fn   func([]float64)
+		}{
+			{"Add", func(x []float64) { Add_Inplace(x, y) }},
+			{"Sub", func(x []float64) { Sub_Inplace(x, y) }},
+			{"Mul", func(x []float64) { Mul_Inplace(x, y) }},
+			{"Div", func(x []float64) { Div_Inplace(x, y) }},
+			{"AddNumber", func(x []float64) { AddNumber_Inplace(x, 0.25) }},
+			{"SubNumber", func(x []float64) { SubNumber_Inplace(x, 0.25) }},
+			{"MulNumber", func(x []float64) { MulNumber_Inplace(x, 1.0) }},
+			{"DivNumber", func(x []float64) { DivNumber_Inplace(x, 1.0) }},
+			{"Abs", Abs_Inplace},
+			{"Neg", Neg_Inplace},
+			{"Inv", Inv_Inplace},
+		}
+
+		for _, op := range ops {
+			for _, m := range modes {
+				if m.accel && !origAccel {
+					continue
+				}
+				b.Run(fmt.Sprintf("%s/%d/%s", op.name, size, m.name), func(b *testing.B) {
+					SetAcceleration(m.accel)
+					x := slices.Clone(src)
+					b.ResetTimer()
+					for i := 0; i < b.N; i++ {
+						op.fn(x)
+					}
+					benchSinkF64 = x[0]
 				})
 			}
 		}

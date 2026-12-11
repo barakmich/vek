@@ -23,6 +23,8 @@ func Add_Inplace(x, y []float64) {
 	checkOverlap(x, y)
 	if functions.UseAVX2 {
 		functions.Add_AVX2_F64(x, y)
+	} else if functions.UseNEON {
+		functions.Add_NEON_F64(x, y)
 	} else {
 		functions.Add_Go(x, y)
 	}
@@ -50,6 +52,8 @@ func Sub_Inplace(x, y []float64) {
 	checkOverlap(x, y)
 	if functions.UseAVX2 {
 		functions.Sub_AVX2_F64(x, y)
+	} else if functions.UseNEON {
+		functions.Sub_NEON_F64(x, y)
 	} else {
 		functions.Sub_Go(x, y)
 	}
@@ -77,6 +81,8 @@ func Mul_Inplace(x, y []float64) {
 	checkOverlap(x, y)
 	if functions.UseAVX2 {
 		functions.Mul_AVX2_F64(x, y)
+	} else if functions.UseNEON {
+		functions.Mul_NEON_F64(x, y)
 	} else {
 		functions.Mul_Go(x, y)
 	}
@@ -104,6 +110,8 @@ func Div_Inplace(x, y []float64) {
 	checkOverlap(x, y)
 	if functions.UseAVX2 {
 		functions.Div_AVX2_F64(x, y)
+	} else if functions.UseNEON {
+		functions.Div_NEON_F64(x, y)
 	} else {
 		functions.Div_Go(x, y)
 	}
@@ -129,6 +137,8 @@ func AddNumber(x []float64, a float64) []float64 {
 func AddNumber_Inplace(x []float64, a float64) {
 	if functions.UseAVX2 {
 		functions.AddNumber_AVX2_F64(x, a)
+	} else if functions.UseNEON {
+		functions.AddNumber_NEON_F64(x, a)
 	} else {
 		functions.AddNumber_Go(x, a)
 	}
@@ -155,6 +165,8 @@ func SubNumber(x []float64, a float64) []float64 {
 func SubNumber_Inplace(x []float64, a float64) {
 	if functions.UseAVX2 {
 		functions.SubNumber_AVX2_F64(x, a)
+	} else if functions.UseNEON {
+		functions.SubNumber_NEON_F64(x, a)
 	} else {
 		functions.SubNumber_Go(x, a)
 	}
@@ -181,6 +193,8 @@ func MulNumber(x []float64, a float64) []float64 {
 func MulNumber_Inplace(x []float64, a float64) {
 	if functions.UseAVX2 {
 		functions.MulNumber_AVX2_F64(x, a)
+	} else if functions.UseNEON {
+		functions.MulNumber_NEON_F64(x, a)
 	} else {
 		functions.MulNumber_Go(x, a)
 	}
@@ -207,6 +221,8 @@ func DivNumber(x []float64, a float64) []float64 {
 func DivNumber_Inplace(x []float64, a float64) {
 	if functions.UseAVX2 {
 		functions.DivNumber_AVX2_F64(x, a)
+	} else if functions.UseNEON {
+		functions.DivNumber_NEON_F64(x, a)
 	} else {
 		functions.DivNumber_Go(x, a)
 	}
@@ -233,6 +249,8 @@ func Abs(x []float64) []float64 {
 func Abs_Inplace(x []float64) {
 	if functions.UseAVX2 {
 		functions.Abs_AVX2_F64(x)
+	} else if functions.UseNEON {
+		functions.Abs_NEON_F64(x)
 	} else {
 		functions.Abs_Go_F64(x)
 	}
@@ -259,6 +277,8 @@ func Neg(x []float64) []float64 {
 func Neg_Inplace(x []float64) {
 	if functions.UseAVX2 {
 		functions.Neg_AVX2_F64(x)
+	} else if functions.UseNEON {
+		functions.Neg_NEON_F64(x)
 	} else {
 		functions.Neg_Go(x)
 	}
@@ -285,6 +305,8 @@ func Inv(x []float64) []float64 {
 func Inv_Inplace(x []float64) {
 	if functions.UseAVX2 {
 		functions.Inv_AVX2_F64(x)
+	} else if functions.UseNEON {
+		functions.Inv_NEON_F64(x)
 	} else {
 		functions.Inv_Go(x)
 	}
